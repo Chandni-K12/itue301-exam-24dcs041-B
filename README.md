@@ -29,10 +29,6 @@ Open the local URL printed by Vite. Run `npm run build` from `frontend/` to crea
 
 ### MongoDB
 
-Start the MongoDB service and set `MONGO_URI` in `backend/.env`. For local development use `mongodb://127.0.0.1:27017/medislot`. Replace the example `JWT_SECRET` with a random secret before starting the API. You can generate a value with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
-
-In MongoDB Compass, add a connection for `mongodb://127.0.0.1:27017`. From the `backend/` folder, run `npm.cmd run seed:doctors`, then refresh Compass to see `medislot → Doctor` with the three sample doctors. Dr. Neha Patel starts unavailable. Running the seed again keeps existing doctor settings. Start the API to create the `User` and `Appointment` collections and their indexes.
-
 MongoDB enforces one occupied appointment per doctor, UTC date and time slot. Cancelling an appointment releases the slot while preserving the appointment record. The second compound index supports each patient's date-sorted appointment history.
 
 ### API checks in Postman
