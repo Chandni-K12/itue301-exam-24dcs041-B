@@ -1,4 +1,5 @@
 const HttpError = require('../utils/HttpError');
+const { slotTakenMessage } = require('../utils/appointments');
 
 module.exports = function errorHandler(error, _request, response, next) {
   if (response.headersSent) return next(error);
@@ -17,9 +18,10 @@ module.exports = function errorHandler(error, _request, response, next) {
     return response.status(400).json({ success: false, message: 'Validation failed.', errors });
   }
   if (error.code === 11000) {
-    const message = error.keyPattern?.email
-      ? 'An account with that email already exists.'
-      : 'This record conflicts with an existing record.';
+    const { email, doctorId, date, timeSlot } = error.keyPattern ?? {};
+    let message = 'This record conflicts with an existing record.';
+    if (email) message = 'An account with that email already exists.';
+    if (doctorId && date && timeSlot) message = slotTakenMessage;
     return response.status(409).json({ success: false, message });
   }
   if (error.name === 'CastError') {

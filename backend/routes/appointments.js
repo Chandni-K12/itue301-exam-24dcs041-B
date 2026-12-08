@@ -6,7 +6,7 @@ const validateAppointment = require('../middleware/validateAppointment');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const HttpError = require('../utils/HttpError');
-const { visitProgression } = require('../utils/appointments');
+const { visitProgression, slotTakenMessage } = require('../utils/appointments');
 
 const router = Router();
 const doctorFields = 'name specialization';
@@ -16,8 +16,8 @@ router.post('/', authGuard, authorize('patient'), validateAppointment, async (re
   const doctor = await Doctor.findById(doctorId);
   if (!doctor?.isAvailable) throw new HttpError(400, 'This doctor is unavailable.');
 
-  const existing = await Appointment.exists({ doctorId, date, timeSlot, status: { $ne: 'cancelled' } });
-  if (existing) throw new HttpError(409, 'That appointment slot is already taken.');
+  const existing = await Appointment.exists({ doctorId, date, timeSlot, status: { $in: visitProgression } });
+  if (existing) throw new HttpError(409, slotTakenMessage);
 
   const fee = visitType === 'video' ? Math.round(doctor.consultationFee * 0.8) : doctor.consultationFee;
   const appointment = await Appointment.create({

@@ -29,7 +29,11 @@ Open the local URL printed by Vite. Run `npm run build` from `frontend/` to crea
 
 ### MongoDB
 
-Start MongoDB, then set `MONGO_URI` in `backend/.env` to your connection string. The example points to a local MongoDB instance and the `medislot` database. Replace the example `JWT_SECRET` with a random secret before starting the API. You can generate a value with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+Start the MongoDB service and set `MONGO_URI` in `backend/.env`. For local development use `mongodb://127.0.0.1:27017/medislot`. Replace the example `JWT_SECRET` with a random secret before starting the API. You can generate a value with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+
+In MongoDB Compass, add a connection for `mongodb://127.0.0.1:27017`. From the `backend/` folder, run `npm.cmd run seed:doctors`, then refresh Compass to see `medislot → Doctor` with the three sample doctors. Dr. Neha Patel starts unavailable. Running the seed again keeps existing doctor settings. Start the API to create the `User` and `Appointment` collections and their indexes.
+
+MongoDB enforces one occupied appointment per doctor, UTC date and time slot. Cancelling an appointment releases the slot while preserving the appointment record. The second compound index supports each patient's date-sorted appointment history.
 
 ### API checks in Postman
 
@@ -46,7 +50,23 @@ Use `http://localhost:5000/api/v1` as the base URL. Send JSON for requests with 
 | `PATCH /appointments/:id/cancel` | Appointment owner | Cancels a booked appointment. Send an empty body. |
 | `PATCH /appointments/:id/status` | Doctor | `status` must be the next step in the visit. |
 
-For booking checks, add a doctor to the `Doctor` collection in your local database. For doctor-only checks, register a separate user, set their `role` to `doctor` in the `User` collection, and log in with that user to get a new token. Use the doctor and appointment `_id` values in request paths.
+For doctor-only checks, register a separate user, set their `role` to `doctor` in the `User` collection in Compass, and log in with that user to get a new token. Use the doctor and appointment `_id` values in request paths.
+
+### Booking evidence
+
+1. Register and log in as a patient. From `GET /doctors`, copy the `_id` of an available doctor. In Postman, set `doctorId` to that ID and `appointmentDate` to a date such as tomorrow, using `YYYY-MM-DD`.
+2. Send `POST /appointments` with the patient Bearer token and the JSON below. Capture the HTTP 201 response. Send the same request again and capture the HTTP 409 response for the occupied slot.
+3. To capture a mapped database error, send the registration request again with the same email. The duplicate-key error returns HTTP 409 with an account-already-exists message.
+4. In Compass, open `medislot → Appointment → Documents` and capture the saved appointment. Match its `appointmentNo` to the HTTP 201 response.
+
+```json
+{
+  "doctorId": "{{doctorId}}",
+  "date": "{{appointmentDate}}",
+  "timeSlot": "09:00",
+  "visitType": "video"
+}
+```
 
 ### Richardson Maturity Model
 
