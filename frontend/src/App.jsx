@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import BookAppointmentPage from './pages/BookAppointmentPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
+import SignupPage from './pages/SignupPage.jsx';
 import './styles.css';
 
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel.jsx'));
@@ -17,6 +18,7 @@ export default function App() {
         <NavBar />
         <Routes>
           <Route path="/" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/book" element={<BookAppointmentPage />} />
             <Route path="/my-appointments" element={<MyAppointmentsPage />} />

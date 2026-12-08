@@ -27,7 +27,7 @@ export default function AppointmentCard({
   cancelDisabled = false,
 }) {
   return (
-    <article className="surface appointment-card">
+    <article className="surface appointment-card" data-status={status}>
       <header className="appointment-header">
         <div>
           <p className="appointment-number">{appointmentNo}</p>

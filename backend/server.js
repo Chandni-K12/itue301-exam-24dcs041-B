@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const app = require('./app');
 const User = require('./models/User');
 const Appointment = require('./models/Appointment');
+require('./listeners/reminderListener');
 
 const envPath = join(__dirname, '.env');
 if (existsSync(envPath)) {

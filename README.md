@@ -25,7 +25,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Keep the backend running and open the local URL printed by Vite. Register a patient using `POST /api/v1/auth/register`, then sign in with that account. Doctor accounts use the same sign-in form.
+Keep the backend running and open the local URL printed by Vite. Select **Create an account** to register as a patient, then sign in. Doctor accounts use the same sign-in form after their role is set in MongoDB.
 
 The frontend reads its API base URL from `VITE_API_URL`, which defaults to `/api/v1`. Vite forwards that path to `http://127.0.0.1:5000` in development and preview. To change the local backend port or host, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_PROXY_TARGET` to the backend origin. When serving `dist/` with another server, configure that server to forward `/api/v1` to Express and serve `index.html` for React routes.
 
@@ -74,7 +74,7 @@ Clients use the documented URLs to discover available actions.
 
 ### Doctor Panel bundle measurement
 
-Both measurements used `npm.cmd run build` with the same API-connected frontend. The second build splits the doctor route with `React.lazy` and `Suspense`.
+Both Phase 5 measurements used `npm.cmd run build` with the same API-connected frontend. The second build splits the doctor route with `React.lazy` and `Suspense`.
 
 | Build | Main JavaScript | Main gzip | Doctor Panel chunk |
 | --- | ---: | ---: | ---: |
@@ -89,3 +89,33 @@ To repeat the network check, run `npm.cmd run build` and `npm.cmd run preview` i
 - [Network before opening the doctor route](evidence/phase-5/network-before-doctor.png)
 - [Network after opening the doctor route](evidence/phase-5/network-after-doctor.png)
 - [Appointment cards with both filters](evidence/phase-5/my-appointments.png)
+
+### Doctor list cache measurements
+
+`GET /api/v1/doctors` uses a 60-second `node-cache` entry. The `X-Cache` response header reports `MISS` for a MongoDB read and `HIT` for a cache read. Changing availability through `PATCH /api/v1/doctors/:id` invalidates the entry before responding.
+
+The timings below came from a Postman collection run with Newman against the local API and MongoDB. The first MISS followed API startup. A successful availability toggle preceded each of the other two MISS requests. Each HIT came from the immediate repeat request.
+
+| Run | MISS (ms) | HIT (ms) |
+| --- | ---: | ---: |
+| 1 | 50 | 10 |
+| 2 | 11 | 6 |
+| 3 | 9 | 13 |
+| **Average** | **23.33** | **9.67** |
+
+The cache HIT average was 13.67 ms lower because HIT requests bypassed the database query in this local run.
+
+### Background reminder
+
+Booking emits `appointment-booked` after MongoDB saves the record. A listener simulates an SMS reminder with a two-second asynchronous delay. In the measured run, Express logged HTTP 201 in 62.55 ms, and the reminder completed 2.013 seconds after it started.
+
+- [Measured MISS and HIT response headers](evidence/phase-6/cache-headers.png)
+- [Request and reminder logs](evidence/phase-6/reminder-log.png)
+- [Updated My Appointments screen](evidence/phase-6/my-appointments.png)
+
+### Scaling to three API instances
+
+- Each instance has a separate in-memory doctor cache, so an availability change can leave two copies stale. Use a shared Redis cache and invalidate its doctor-list key on updates.
+- The in-process reminder event is confined to one instance and pending work can disappear on restart. Use a durable job queue with retries and deduplicate reminders by appointment number.
+- Two instances can both pass the read-before-write slot check. The shared MongoDB partial unique index admits one booking and Express returns 409 for the competing write.
+- Keep the API instances stateless by sharing the database, cache, and queue across all instances.

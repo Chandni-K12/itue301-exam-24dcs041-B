@@ -59,7 +59,7 @@ export default function MyAppointmentsPage() {
 
   return (
     <main className="page-shell">
-      <header className="page-heading page-heading-with-action">
+      <header className="page-heading page-heading-with-action page-banner">
         <div>
           <h1>My Appointments</h1>
           <p>View your clinic visits and their current status.</p>
@@ -71,6 +71,9 @@ export default function MyAppointmentsPage() {
       {!loading && !error && (
         <>
           <div className="surface appointment-filters">
+            <div className="filter-count" aria-live="polite">
+              <strong>{visibleAppointments.length}</strong> {visibleAppointments.length === 1 ? 'appointment' : 'appointments'}
+            </div>
             <label className="field">
               Status
               <select value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -86,6 +89,14 @@ export default function MyAppointmentsPage() {
                 <option value="video">Video</option>
               </select>
             </label>
+            <button
+              className="button button-secondary"
+              type="button"
+              disabled={status === 'All' && visitType === 'All'}
+              onClick={() => { setStatus('All'); setVisitType('All'); }}
+            >
+              Clear filters
+            </button>
           </div>
           {cancelError && <p className="feedback feedback-error" role="alert">{cancelError}</p>}
           {visibleAppointments.length > 0 ? (

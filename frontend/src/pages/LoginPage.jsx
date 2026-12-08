@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { apiRequest } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
+import PasswordField from '../components/PasswordField.jsx';
 
 export default function LoginPage() {
   const { login, role, token } = useAuth();
-  const [email, setEmail] = useState('');
+  const { state } = useLocation();
+  const [email, setEmail] = useState(state?.registeredEmail ?? '');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -33,25 +36,25 @@ export default function LoginPage() {
   if (token) return <Navigate to={role === 'doctor' ? '/doctor' : '/book'} replace />;
 
   return (
-    <main className="login-layout">
-      <section className="surface login-card" aria-labelledby="login-title">
-        <span className="brand-mark login-mark" aria-hidden="true">+</span>
-        <h1 id="login-title">Sign in to MediSlot</h1>
-        <form className="login-actions" onSubmit={handleSubmit}>
-          <label className="field">
-            Email
-            <input required type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
-          </label>
-          <label className="field">
-            Password
-            <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-          </label>
-          {error && <p className="feedback feedback-error" role="alert">{error}</p>}
-          <button className="button button-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
-      </section>
-    </main>
+    <AuthLayout
+      title="Sign in to MediSlot"
+      description="Manage your appointments and check the status of your visits."
+      alternate={<>New to MediSlot? <Link to="/signup">Create an account</Link></>}
+    >
+      {state?.registeredEmail && (
+        <p className="feedback feedback-success" role="status">Account created. Sign in to book an appointment.</p>
+      )}
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <label className="field">
+          Email
+          <input required type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
+        </label>
+        <PasswordField value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
+        {error && <p className="feedback feedback-error" role="alert">{error}</p>}
+        <button className="button button-primary auth-submit" type="submit" disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }

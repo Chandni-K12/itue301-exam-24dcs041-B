@@ -1,5 +1,6 @@
 const { randomBytes } = require('node:crypto');
 const { Router } = require('express');
+const appointmentEvents = require('../events/appointmentEvents');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
@@ -28,6 +29,13 @@ router.post('/', authGuard, authorize('patient'), validateAppointment, async (re
     timeSlot,
     visitType,
     fee,
+  });
+
+  appointmentEvents.emit('appointment-booked', {
+    appointmentNo: appointment.appointmentNo,
+    doctorName: doctor.name,
+    date: appointment.date,
+    timeSlot: appointment.timeSlot,
   });
 
   response.status(201).json({ success: true, data: appointment });

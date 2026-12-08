@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 
 export default function NavBar() {
-  const { token, role, logout } = useAuth();
+  const { user, token, role, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const homePath = role === 'doctor' ? '/doctor' : '/my-appointments';
@@ -39,9 +39,13 @@ export default function NavBar() {
                 Doctor Panel
               </Link>
             )}
-            <button className="button button-secondary" type="button" onClick={handleLogout}>
-              Sign out
-            </button>
+            <div className="nav-account">
+              <span className="account-initial" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+              <span className="account-name">{user.name}</span>
+              <button className="button button-secondary" type="button" onClick={handleLogout}>
+                Sign out
+              </button>
+            </div>
           </div>
         )}
       </nav>
