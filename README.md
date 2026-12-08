@@ -21,11 +21,13 @@ The health endpoint is available at `http://localhost:5000/api/v1/health`. You c
 
 ```powershell
 Set-Location frontend
-npm install
-npm run dev
+npm.cmd install
+npm.cmd run dev
 ```
 
-Open the local URL printed by Vite. Run `npm run build` from `frontend/` to create a production build.
+Keep the backend running and open the local URL printed by Vite. Register a patient using `POST /api/v1/auth/register`, then sign in with that account. Doctor accounts use the same sign-in form.
+
+The frontend reads its API base URL from `VITE_API_URL`, which defaults to `/api/v1`. Vite forwards that path to `http://127.0.0.1:5000` in development and preview. To change the local backend port or host, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_PROXY_TARGET` to the backend origin. When serving `dist/` with another server, configure that server to forward `/api/v1` to Express and serve `index.html` for React routes.
 
 ### MongoDB
 
@@ -73,3 +75,21 @@ For doctor-only checks, register a separate user, set their `role` to `doctor` i
 The API reaches **Level 2** through resource-based URLs, HTTP methods, and meaningful HTTP status codes.
 
 Clients use the documented URLs to discover available actions.
+
+### Doctor Panel bundle measurement
+
+Both measurements used `npm.cmd run build` with the same API-connected frontend. The second build splits the doctor route with `React.lazy` and `Suspense`.
+
+| Build | Main JavaScript | Main gzip | Doctor Panel chunk |
+| --- | ---: | ---: | ---: |
+| Before lazy loading | 240.59 kB | 76.58 kB | Included in main |
+| After lazy loading | 241.50 kB | 76.96 kB | 0.47 kB (0.28 kB gzip) |
+
+The main bundle grew by 0.91 kB in this build. The separate Doctor Panel chunk downloaded when a doctor signed in and opened `/doctor`.
+
+To repeat the network check, run `npm.cmd run build` and `npm.cmd run preview` in `frontend/` with the API running. Open the preview URL and select **Network → 3G** in Chrome DevTools. This is the Slow 3G preset in the version used for the screenshots. Reload on the sign-in page and check the request list, then sign in as a doctor and look for the `DoctorPanel-*.js` request.
+
+- [Captured production build output](evidence/phase-5/production-build.png)
+- [Network before opening the doctor route](evidence/phase-5/network-before-doctor.png)
+- [Network after opening the doctor route](evidence/phase-5/network-after-doctor.png)
+- [Appointment cards with both filters](evidence/phase-5/my-appointments.png)

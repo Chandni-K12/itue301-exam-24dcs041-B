@@ -1,14 +1,33 @@
+import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import { apiRequest } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 
 export default function LoginPage() {
   const { login, role, token } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  function enterDemo(demoRole) {
-    login({
-      user: { name: demoRole === 'doctor' ? 'Demo Doctor' : 'Demo Patient', role: demoRole },
-      token: `demo-${demoRole}`,
-    });
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+    setSubmitting(true);
+
+    try {
+      const session = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: { email, password },
+      });
+      login(session);
+    } catch (error) {
+      setError(error.status === 401 || error.status === 400
+        ? error.message
+        : 'Unable to sign in. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (token) return <Navigate to={role === 'doctor' ? '/doctor' : '/book'} replace />;
@@ -18,15 +37,20 @@ export default function LoginPage() {
       <section className="surface login-card" aria-labelledby="login-title">
         <span className="brand-mark login-mark" aria-hidden="true">+</span>
         <h1 id="login-title">Sign in to MediSlot</h1>
-        <p>Use a demo session to preview clinic booking and the doctor panel.</p>
-        <div className="login-actions">
-          <button className="button button-primary" type="button" onClick={() => enterDemo('patient')}>
-            Continue as patient
+        <form className="login-actions" onSubmit={handleSubmit}>
+          <label className="field">
+            Email
+            <input required type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
+          </label>
+          <label className="field">
+            Password
+            <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          </label>
+          {error && <p className="feedback feedback-error" role="alert">{error}</p>}
+          <button className="button button-primary" type="submit" disabled={submitting}>
+            {submitting ? 'Signing in…' : 'Sign in'}
           </button>
-          <button className="button button-secondary" type="button" onClick={() => enterDemo('doctor')}>
-            Continue as doctor
-          </button>
-        </div>
+        </form>
       </section>
     </main>
   );

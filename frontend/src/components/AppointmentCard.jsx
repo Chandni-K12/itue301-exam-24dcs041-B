@@ -24,6 +24,7 @@ export default function AppointmentCard({
   status,
   fee,
   onCancel,
+  cancelDisabled = false,
 }) {
   return (
     <article className="surface appointment-card">
@@ -59,6 +60,7 @@ export default function AppointmentCard({
           <button
             type="button"
             className="button button-cancel"
+            disabled={cancelDisabled}
             onClick={() => onCancel(appointmentNo)}
           >
             Cancel

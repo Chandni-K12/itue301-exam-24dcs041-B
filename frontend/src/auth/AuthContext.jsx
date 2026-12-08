@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 
 const AuthContext = createContext(null);
 const signedOut = { user: null, token: null, role: null };
@@ -14,9 +14,9 @@ export default function AuthProvider({ children }) {
     setSession({ user, token, role: user.role });
   }
 
-  function logout() {
+  const logout = useCallback(() => {
     setSession(signedOut);
-  }
+  }, []);
 
   return (
     <AuthContext.Provider value={{ ...session, login, logout }}>

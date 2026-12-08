@@ -151,15 +151,16 @@ button, input, select { font: inherit; }
   line-height: 1.12;
 }
 
-.login-card p, .page-heading p, .empty-state p {
+.page-heading p, .empty-state p {
   margin-top: .65rem;
   color: var(--muted);
 }
 
 .login-actions {
   display: grid;
-  gap: .65rem;
+  gap: .85rem;
   margin-top: 1.75rem;
+  text-align: left;
 }
 
 .page-shell { padding-block: clamp(1.75rem, 5vw, 3.5rem); }
@@ -224,7 +225,25 @@ button, input, select { font: inherit; }
   font-variant-numeric: tabular-nums;
 }
 
-.form-note { margin-top: .7rem; color: var(--muted); font-size: .85rem; }
+.feedback {
+  margin-block: .75rem;
+  padding: .65rem .85rem;
+  border-radius: .55rem;
+  background: #e9f5f2;
+  color: var(--teal-dark);
+}
+
+.feedback-error { background: #fff0f1; color: #942d37; }
+.feedback-success a { font-weight: 650; }
+
+.appointment-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  max-width: 34rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
 
 .appointment-grid {
   display: grid;
@@ -283,5 +302,5 @@ button, input, select { font: inherit; }
   .nav-shell, .page-shell { width: calc(100% - 1.5rem); }
   .nav-actions { gap: .35rem; }
   .nav-actions a, .nav-actions .button { padding-inline: .5rem; }
-  .form-grid { grid-template-columns: 1fr; }
+  .form-grid, .appointment-filters { grid-template-columns: 1fr; }
 }
